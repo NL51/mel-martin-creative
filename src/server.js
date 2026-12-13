@@ -1,10 +1,11 @@
-const origin='https://melmartin.raivyn.io';
+const origin='https://melmartin.me';
 function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})}
 export default {async fetch(request,env){const url=new URL(request.url);if(url.pathname==='/api/contact'){
 if(request.method!=='POST')return json({error:'Method not allowed'},405);
 if(request.headers.get('Origin')!==url.origin)return json({error:'Invalid origin'},403);
 if(Number(request.headers.get('content-length')||0)>12000)return json({error:'Too large'},413);
 let d;try{const raw=await request.text();if(raw.length>12000)return json({error:'Too large'},413);d=JSON.parse(raw)}catch{return json({error:'Invalid input'},400)}
+if(!d||typeof d!=='object'||Array.isArray(d))return json({error:'Invalid input'},400);
 if(d.website)return json({ok:true});
 if(typeof d.name!=='string'||!d.name.trim()||d.name.length>120||typeof d.email!=='string'||d.email.length>200||!/^\S+@\S+\.\S+$/.test(d.email)||typeof d.message!=='string'||d.message.trim().length<10||d.message.length>4000)return json({error:'Check the required fields'},400);
 if(!env.BUCKET)return json({error:'Contact temporarily unavailable'},503);
